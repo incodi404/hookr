@@ -4,8 +4,10 @@ import (
 	"context"
 	"crypto/rand"
 	"math/big"
+	"strconv"
 
 	"github.com/incodi404/hookr.git/internal/api/src/repositories"
+	argoncrypto "github.com/incodi404/hookr.git/pkg/argon-crypto"
 	"github.com/incodi404/hookr.git/pkg/models"
 )
 
@@ -60,6 +62,17 @@ func (a *AuthService) GenerateOtpForNewAccount(
 			Message:    "Cannot generate otp",
 		}
 	}
+
+	hashed_otp, err := argoncrypto.HashString(strconv.Itoa(generatedOtp))
+	if err != nil {
+		return &models.ServiceError{
+			StatusCode: 500,
+			Message:    "Failed to hash the OTP",
+		}
+	}
+
+	// saving in redis
+	a.OTPRepo.StoreOtp(ctx, email_id, hashed_otp)
 
 	return nil
 }
