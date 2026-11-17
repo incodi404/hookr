@@ -16,7 +16,7 @@ import (
 
 func main() {
 	// config logrus
-	logruslogger.ConfigLogrus()
+	logger := logruslogger.ConfigLogrus()
 
 	err := godotenv.Load()
 	if err != nil {
@@ -45,7 +45,7 @@ func main() {
 		Port:     utils.GetEnv("REDIS_PORT", "6379"),
 		Password: utils.GetEnv("REDIS_PASSWORD", "NONE"),
 		Db:       0,
-	})
+	}, logger)
 	if err != nil {
 		logruslogger.Writer.Error("[REDIS] Redis connection has been failed: ", err)
 		log.Fatal("[REDIS] Redis connection has been failed: ", err)

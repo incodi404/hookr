@@ -72,7 +72,12 @@ func (a *AuthService) GenerateOtpForNewAccount(
 	}
 
 	// saving in redis
-	a.OTPRepo.StoreOtp(ctx, email_id, hashed_otp)
+	if err := a.OTPRepo.StoreOtp(ctx, email_id, hashed_otp); err != nil {
+		return &models.ServiceError{
+			StatusCode: 500,
+			Message:    "Failed to save OTP",
+		}
+	}
 
 	return nil
 }

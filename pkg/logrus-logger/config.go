@@ -7,7 +7,7 @@ import (
 
 var Writer *logrus.Logger
 
-func ConfigLogrus() {
+func ConfigLogrus() *logrus.Logger {
 	logger := logrus.New()
 
 	logger.SetFormatter(&logrus.JSONFormatter{})
@@ -21,4 +21,5 @@ func ConfigLogrus() {
 	})
 
 	Writer = logger
+	return logger
 }

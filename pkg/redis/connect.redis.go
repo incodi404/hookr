@@ -4,18 +4,19 @@ import (
 	"context"
 	"fmt"
 
-	logruslogger "github.com/incodi404/hookr.git/pkg/logrus-logger"
 	"github.com/incodi404/hookr.git/pkg/models"
 	"github.com/redis/go-redis/v9"
+	"github.com/sirupsen/logrus"
 )
 
 var RdbCli *redis.Client
 
 type RedisClient struct {
 	Client *redis.Client
+	Logger *logrus.Logger
 }
 
-func ConnectRedis(ctx context.Context, cfg models.RdbConfig) (*RedisClient, error) {
+func ConnectRedis(ctx context.Context, cfg models.RdbConfig, logger *logrus.Logger) (*RedisClient, error) {
 	// create connection
 	rdb := redis.NewClient(&redis.Options{
 		Addr:     cfg.Host + ":" + cfg.Port,
@@ -25,15 +26,16 @@ func ConnectRedis(ctx context.Context, cfg models.RdbConfig) (*RedisClient, erro
 
 	err := rdb.Ping(ctx).Err()
 	if err != nil {
-		logruslogger.Writer.Error("[REDIS] Redis connection has been failed: ", err)
+		logger.Error("[REDIS] Redis connection has been failed: ", err)
 		return nil, err
 	}
 
-	logruslogger.Writer.Info("[REDIS] Redis is connected")
+	logger.Info("[REDIS] Redis is connected")
 	fmt.Println("[REDIS] Redis is connected")
 
 	return &RedisClient{
 		Client: rdb,
+		Logger: logger,
 	}, nil
 }
 

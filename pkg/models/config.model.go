@@ -23,3 +23,10 @@ type DBConfig struct {
 	User     string
 	Password string
 }
+
+type NJConfig struct {
+	Host     string
+	Port     string
+	Username string
+	Password string
+}
