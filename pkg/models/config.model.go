@@ -30,3 +30,24 @@ type NJConfig struct {
 	Username string
 	Password string
 }
+
+// Kafka configure
+type KafkaConfig struct {
+	Producer KProducerConfig
+	Consumer KConsumerConfig
+	Cluster  KClusterConfig
+}
+
+type KClusterConfig struct {
+	Host string
+	Port string
+}
+
+type KProducerConfig struct {
+	MaxBatchSize     int64
+	WaitingDuration  int
+	TransanctionalID string
+	ClientID         string
+}
+
+type KConsumerConfig struct{}
