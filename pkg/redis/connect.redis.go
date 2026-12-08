@@ -9,8 +9,6 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-var RdbCli *redis.Client
-
 type RedisClient struct {
 	Client *redis.Client
 	Logger *logrus.Logger

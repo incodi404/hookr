@@ -50,4 +50,8 @@ type KProducerConfig struct {
 	ClientID         string
 }
 
-type KConsumerConfig struct{}
+type KConsumerConfig struct {
+	ClientID      string
+	ConsumerGroup string
+	ConsumerTopic string
+}
