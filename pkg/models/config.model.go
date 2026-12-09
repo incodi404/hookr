@@ -53,5 +53,6 @@ type KProducerConfig struct {
 type KConsumerConfig struct {
 	ClientID      string
 	ConsumerGroup string
-	ConsumerTopic string
+	ConsumeTopic  []string
+	MaxPollRecord int
 }

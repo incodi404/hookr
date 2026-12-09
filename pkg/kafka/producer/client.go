@@ -57,6 +57,6 @@ func KProducerConnect(ctx context.Context, cfg *models.KafkaConfig, logger *logr
 }
 
 func (r *KProducer) KClose(ctx context.Context) {
-	defer r.Client.Close()
-	defer r.Client.Flush(ctx)
+	r.Client.Flush(ctx)
+	r.Client.Close()
 }
