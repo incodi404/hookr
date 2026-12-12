@@ -12,11 +12,14 @@ func Log(r *KConsumer, str string) {
 	fmt.Println(str)
 }
 
-func (r *KConsumer) EventConsumer(ctx context.Context) error {
+func (r *KConsumer) EventConsumer(
+	ctx context.Context,
+	eventCh chan<- *kgo.Record, // shipping records outside the consumer function
+) error {
 	// stop when application is shut down
 	if ctx.Err() != nil {
 		Log(r, "[KAFKA] Application is closed, consumer stopped.")
-		return nil
+		return ctx.Err()
 	}
 
 	// fetch 500 records on a single poll
@@ -25,7 +28,7 @@ func (r *KConsumer) EventConsumer(ctx context.Context) error {
 	// exit if client is closed
 	if fetches.IsClientClosed() == true {
 		Log(r, "[KAFKA] Consumer client is closed")
-		return nil
+		return fmt.Errorf("[KAFKA] Consumer client is closed")
 	}
 
 	// handle fetch errors
@@ -33,16 +36,30 @@ func (r *KConsumer) EventConsumer(ctx context.Context) error {
 		r.Logger.Error(
 			fmt.Sprintf("[KAFKA] Cosumer error: topic=%s partition=%d error=%v", topic, partition, err),
 		)
+		fmt.Printf(fmt.Sprintf("[KAFKA] Cosumer error: topic=%s partition=%d error=%v\n", topic, partition, err))
 	})
 
 	// data
-	var processedRecords []kgo.Record
-	var processingErr error
+	var processedRecords []*kgo.Record
 
 	// iterate through fetched partitons
 	fetches.EachPartition(func(ftp kgo.FetchTopicPartition) {
-
+		// iterate over records
+		for _, record := range ftp.Records {
+			eventCh <- record
+			processedRecords = append(processedRecords, record)
+		}
 	})
+
+	// commiting records to update offsets
+	if len(processedRecords) > 0 {
+		if err := r.Client.CommitRecords(ctx, processedRecords...); err != nil {
+			Log(r, fmt.Sprintf("[KAFKA] Error commiting records: %w", err))
+		}
+	}
+
+	// We configure to stop rebalancing while fetching records. Now after getting a batch, we must enable pending rebalancing.
+	r.Client.AllowRebalance()
 
 	return nil
 }

@@ -43,6 +43,13 @@ type KClusterConfig struct {
 	Port string
 }
 
+type KTopicConfig struct {
+	Name              string
+	Partition         int
+	ReplicationFactor int
+	Retention         time.Duration
+}
+
 type KProducerConfig struct {
 	MaxBatchSize     int64
 	WaitingDuration  int
