@@ -5,8 +5,9 @@ import (
 	"github.com/incodi404/hookr.git/internal/api/src/controllers"
 )
 
-func AuthRoutes(rg *gin.RouterGroup) {
-	rg.GET("/signup/otp/generate", controllers.UserGenerateSignupOtp)
-	rg.GET("/signup/otp/verify", controllers.UserVerifyOtp)
-	rg.GET("/signin", controllers.UserSignin)
+func AuthRoutes(
+	rg *gin.RouterGroup,
+	authControler *controllers.AuthController,
+) {
+	rg.GET("/signup/otp/generate", authControler.GenerateOtpForNewAccount)
 }
