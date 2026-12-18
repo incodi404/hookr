@@ -32,6 +32,7 @@ func (a *AuthController) GenerateOtpForNewAccount(c *gin.Context) {
 			Message: "Email is required",
 			Code:    "BAD_REQUEST",
 		})
+		return
 	}
 
 	fmt.Println("Email: ", reqBody.Email)

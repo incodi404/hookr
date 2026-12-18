@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"time"
 
@@ -39,6 +40,8 @@ func main() {
 		log.Fatal(err)
 	}
 
+	fmt.Println("[INFO] PGSQL is connected")
+
 	// connecting redis
 	_, err = redis.ConnectRedis(ctx, models.RdbConfig{
 		Host:     utils.GetEnv("REDIS_HOST", "redis"),
@@ -50,6 +53,8 @@ func main() {
 		logruslogger.Writer.Error("[REDIS] Redis connection has been failed: ", err)
 		log.Fatal("[REDIS] Redis connection has been failed: ", err)
 	}
+
+	fmt.Println("[INFO] Redis is connected")
 
 	// starting server
 	_, err = api.StartServer(models.ServerConfig{
